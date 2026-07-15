@@ -28,6 +28,7 @@ import {
   frameToolIcon,
   EmbedIcon,
   laserPointerToolIcon,
+  drawShapeToolIcon,
   mermaidLogoIcon,
   MagicIcon,
 } from "./icons";
@@ -71,6 +72,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   }, [activeTool.type]);
 
   const frameToolSelected = activeTool.type === "frame";
+  const drawShapeToolSelected = activeTool.type === "drawShape";
   const laserToolSelected = activeTool.type === "laser";
   const embeddableToolSelected = activeTool.type === "embeddable";
 
@@ -107,7 +109,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   const showFrameToolOutside = toolbarWidth >= MIN_WIDTH + 3 * ADDITIONAL_WIDTH;
 
   const extraTools: readonly typeof activeTool.type[] = (
-    ["text", "frame", "embeddable", "laser", "magicframe"] as const
+    ["text", "frame", "embeddable", "drawShape", "laser", "magicframe"] as const
   ).filter((tool) => {
     if (showTextToolOutside && tool === "text") {
       return false;
@@ -127,6 +129,8 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       ? frameToolIcon
       : activeTool.type === "embeddable"
       ? EmbedIcon
+      : activeTool.type === "drawShape"
+      ? drawShapeToolIcon
       : activeTool.type === "laser"
       ? laserPointerToolIcon
       : activeTool.type === "magicframe"
@@ -284,6 +288,16 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
             disabled={isToolButtonDisabled(app, "embeddable")}
           >
             {t("toolBar.embeddable")}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => app.setActiveTool({ type: "drawShape" })}
+            icon={drawShapeToolIcon}
+            shortcut={KEYS.S.toLocaleUpperCase()}
+            data-testid="toolbar-drawShape"
+            selected={drawShapeToolSelected}
+            disabled={isToolButtonDisabled(app, "drawShape")}
+          >
+            {t("toolBar.drawShape")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => app.setActiveTool({ type: "laser" })}

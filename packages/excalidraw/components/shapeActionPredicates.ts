@@ -23,6 +23,7 @@ import { alignActionsPredicate } from "../actions/actionAlign";
 import {
   canChangeRoundness,
   canHaveArrowheads,
+  getSelectedElements,
   hasBackground,
   hasFreedrawMode,
   hasStrokeStyle,
@@ -52,7 +53,8 @@ export const canChangeStrokeColor = (
       commonSelectedType !== "image" &&
       commonSelectedType !== "frame" &&
       commonSelectedType !== "magicframe") ||
-    targetElements.some((element) => hasStrokeColor(element.type))
+    targetElements.some((element) => hasStrokeColor(element.type)) ||
+    appState.activeTool.type === "drawShape"
   );
 };
 
@@ -62,7 +64,8 @@ export const canChangeBackgroundColor = (
 ) => {
   return (
     hasBackground(appState.activeTool.type) ||
-    targetElements.some((element) => hasBackground(element.type))
+    targetElements.some((element) => hasBackground(element.type)) ||
+    appState.activeTool.type === "drawShape"
   );
 };
 
@@ -118,12 +121,17 @@ export const getShapeActionPredicates = (
         (element) =>
           hasBackground(element.type) &&
           !isTransparent(element.backgroundColor),
-      ),
+      ) ||
+      activeToolType === "drawShape",
 
     // stroke / shape properties
     strokeWidth: forToolOrSelection(hasStrokeWidth),
     freedrawMode: forToolOrSelection(hasFreedrawMode),
-    strokeStyle: forToolOrSelection(hasStrokeStyle),
+    strokeStyle:
+      forToolOrSelection(hasStrokeStyle) || activeToolType === "drawShape",
+    // sloppiness doesn't apply to drawShape (recognized shapes keep the
+    // drawn stroke), so it's split from strokeStyle
+    sloppiness: forToolOrSelection(hasStrokeStyle),
     roundness: forToolOrSelection(canChangeRoundness),
     arrowType: forToolOrSelection(toolIsArrow),
     arrowheads: forToolOrSelection(canHaveArrowheads),
@@ -136,6 +144,14 @@ export const getShapeActionPredicates = (
     verticalAlign: shouldAllowVerticalAlign(targetElements, elementsMap),
 
     // arrangement
+    // z-order controls are hidden while the freedraw tool is active without
+    // an actual freedraw selection
+    layers:
+      (activeToolType !== "freedraw" &&
+        !targetElements.some((element) => element.type === "freedraw")) ||
+      getSelectedElements(elementsMap, appState).some(
+        (element) => element.type === "freedraw",
+      ),
     align:
       !isSingleElementBoundContainer && alignActionsPredicate(appState, app),
     distribute: targetElements.length > 2,

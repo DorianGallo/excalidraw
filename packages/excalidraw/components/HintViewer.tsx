@@ -104,6 +104,10 @@ const getHints = ({
     return t("hints.embeddable");
   }
 
+  if (activeTool.type === "drawShape") {
+    return t("hints.drawShape");
+  }
+
   if (
     isResizing &&
     lastPointerDownWith === "mouse" &&

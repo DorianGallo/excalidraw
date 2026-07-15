@@ -162,14 +162,11 @@ export const SelectedShapeActions = ({
 
       {predicates.strokeWidth && renderAction("changeStrokeWidth")}
 
+      {predicates.strokeStyle && <>{renderAction("changeStrokeStyle")}</>}
+
       {predicates.freedrawMode && renderAction("changeFreedrawMode")}
 
-      {predicates.strokeStyle && (
-        <>
-          {renderAction("changeStrokeStyle")}
-          {renderAction("changeSloppiness")}
-        </>
-      )}
+      {predicates.sloppiness && <>{renderAction("changeSloppiness")}</>}
 
       {predicates.roundness && <>{renderAction("changeRoundness")}</>}
 
@@ -188,7 +185,7 @@ export const SelectedShapeActions = ({
 
       {renderAction("changeOpacity")}
 
-      <LayersFieldset renderAction={renderAction} />
+      {predicates.layers && <LayersFieldset renderAction={renderAction} />}
 
       {predicates.align && (
         <AlignFieldset
@@ -289,11 +286,9 @@ const CombinedShapeProperties = ({
                 predicates.freedrawMode && renderAction("changeFreedrawMode")
               }
               {predicates.strokeStyle && (
-                <>
-                  {renderAction("changeStrokeStyle")}
-                  {renderAction("changeSloppiness")}
-                </>
+                <>{renderAction("changeStrokeStyle")}</>
               )}
+              {predicates.sloppiness && <>{renderAction("changeSloppiness")}</>}
               {predicates.roundness && renderAction("changeRoundness")}
               {renderAction("changeOpacity")}
             </div>
@@ -321,11 +316,11 @@ const CombinedArrowProperties = ({
   container: HTMLDivElement | null;
   app: AppClassProperties;
 }) => {
-  const isOpen = appState.openPopup === "compactArrowProperties";
-
   if (!predicates.arrowType) {
     return null;
   }
+
+  const isOpen = appState.openPopup === "compactArrowProperties";
 
   return (
     <div className="compact-action-item">
@@ -549,7 +544,9 @@ const CombinedExtraActions = ({
             onClose={() => {}}
           >
             <div className="selected-shape-actions">
-              <LayersFieldset renderAction={renderAction} />
+              {predicates.layers && (
+                <LayersFieldset renderAction={renderAction} />
+              )}
 
               {predicates.align && (
                 <AlignFieldset

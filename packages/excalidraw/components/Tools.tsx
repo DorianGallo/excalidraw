@@ -17,6 +17,7 @@ import {
   ArrowIcon,
   LineIcon,
   FreedrawIcon,
+  drawShapeToolIcon,
   TextIcon,
   ImageIcon,
   EraserIcon,
@@ -124,6 +125,11 @@ export const TOOLS = defineTools({
   frame: {
     icon: frameToolIcon,
     letterKey: KEYS.F,
+  },
+  drawShape: {
+    icon: drawShapeToolIcon,
+    letterKey: KEYS.S,
+    fillable: true,
   },
   embeddable: {
     icon: EmbedIcon,

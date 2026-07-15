@@ -14,6 +14,7 @@ import { PenModeButton } from "./PenModeButton";
 import Stack from "./Stack";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
 import {
+  drawShapeToolIcon,
   EmbedIcon,
   extraToolsIcon,
   frameToolIcon,
@@ -60,6 +61,7 @@ const ExtraToolsDropdown = ({
   const { TTDDialogTriggerTunnel } = useTunnels();
 
   const frameToolSelected = activeTool.type === "frame";
+  const drawShapeToolSelected = activeTool.type === "drawShape";
   const laserToolSelected = activeTool.type === "laser";
   const lassoToolSelected =
     isFullStylesPanel &&
@@ -74,6 +76,7 @@ const ExtraToolsDropdown = ({
           "App-toolbar__extra-tools-trigger--selected":
             frameToolSelected ||
             embeddableToolSelected ||
+            drawShapeToolSelected ||
             lassoToolSelected ||
             // in collab we're already highlighting the laser button
             // outside toolbar, so let's not highlight extra-tools button
@@ -90,6 +93,8 @@ const ExtraToolsDropdown = ({
           ? frameToolIcon
           : embeddableToolSelected
           ? EmbedIcon
+          : drawShapeToolSelected
+          ? drawShapeToolIcon
           : laserToolSelected && !app.props.isCollaborating
           ? laserPointerToolIcon
           : lassoToolSelected
@@ -119,6 +124,16 @@ const ExtraToolsDropdown = ({
           disabled={isToolButtonDisabled(app, "embeddable")}
         >
           {t("toolBar.embeddable")}
+        </DropdownMenu.Item>
+        <DropdownMenu.Item
+          onSelect={() => app.setActiveTool({ type: "drawShape" })}
+          icon={drawShapeToolIcon}
+          shortcut={KEYS.S.toLocaleUpperCase()}
+          data-testid="toolbar-drawShape"
+          selected={drawShapeToolSelected}
+          disabled={isToolButtonDisabled(app, "drawShape")}
+        >
+          {t("toolBar.drawShape")}
         </DropdownMenu.Item>
         <DropdownMenu.Item
           onSelect={() => app.setActiveTool({ type: "laser" })}
